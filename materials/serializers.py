@@ -1,3 +1,4 @@
+from rest_framework import serializers
 from rest_framework.fields import SerializerMethodField
 from rest_framework.serializers import ModelSerializer
 
@@ -6,7 +7,7 @@ from materials.validators import validate_only_youtube_links
 
 
 class LessonSerializer(ModelSerializer):
-    link_to_video = [validate_only_youtube_links]
+    link_to_video = serializers.URLField(validators=[validate_only_youtube_links], required=False)
 
     class Meta:
         model = Lesson

@@ -7,6 +7,7 @@ from rest_framework.viewsets import ModelViewSet
 from users.models import Payment, User
 from users.permissions import UserIsCurrent
 from users.serializers import PaymentSerializer, UserSerializer
+from users.services import convert_rub_from_usd, create_stripe_price, create_stripe_session
 
 
 class PaymentViewSet(ModelViewSet):
@@ -15,6 +16,16 @@ class PaymentViewSet(ModelViewSet):
     filter_backends = [DjangoFilterBackend, OrderingFilter]
     filterset_fields = ('paid_course', 'paid_lesson', 'payment_method')
     ordering_fields = ('payment_date',)
+
+    def perform_create(self, serializer):
+        payment = serializer.save(user=self.request.user)
+        if payment.payment_method == Payment.TRANSFER:
+            amount_in_dollars = convert_rub_from_usd(payment.amount)
+            price = create_stripe_price(amount_in_dollars)
+            session_id, payment_link = create_stripe_session(price)
+            payment.session_id = session_id
+            payment.link = payment_link
+            payment.save()
 
 class UserCreateAPIView(CreateAPIView):
     serializer_class = UserSerializer

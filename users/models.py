@@ -92,6 +92,18 @@ class Payment(models.Model):
         default=TRANSFER,
         verbose_name='Способ оплаты'
     )
+    session_id = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+        verbose_name='Id сессии',
+    )
+    link = models.URLField(
+        max_length=1000,
+        blank=True,
+        null=True,
+        verbose_name='Ссылка на оплату',
+    )
 
     class Meta:
         verbose_name = 'Платеж'
