@@ -2,6 +2,10 @@ import os.path
 from pathlib import Path
 from datetime import timedelta
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-$&m@brry-l7m_8(rn&w&g)90p8=(pq3sdrb**)l+dr)=cxiutb'
@@ -21,6 +25,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'django_filters',
     'rest_framework_simplejwt',
+    'drf_yasg',
 
     'users',
     'materials',
@@ -115,3 +120,5 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1), }
+
+STRIPE_API_KEY = os.getenv('STRIPE_API_KEY')

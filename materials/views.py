@@ -77,7 +77,7 @@ class LessonUpdateAPIView(UpdateAPIView):
 class LessonDestroyAPIView(DestroyAPIView):
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
-    permission_classes = [IsAuthenticated, ~UserIsModerator | UserIsOwner]
+    permission_classes = [IsAuthenticated, ~UserIsModerator , UserIsOwner,]
 
 
 class SubscriptionAPIView(APIView):
