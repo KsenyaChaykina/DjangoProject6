@@ -10,6 +10,8 @@ from materials.models import Course, Lesson, Subscription
 from materials.paginators import CustomPagination
 from materials.serializers import CourseSerializer, LessonSerializer
 from users.permissions import UserIsModerator, UserIsOwner
+from materials.tasks import send_course_update
+from django.db.models import Q
 
 
 class CourseViewSet(ModelViewSet):
@@ -21,17 +23,25 @@ class CourseViewSet(ModelViewSet):
         user = self.request.user
         if user.groups.filter(name='Модераторы').exists() or user.is_superuser:
             return Course.objects.all()
-        return Course.objects.filter(owner=user)
+        return Course.objects.filter(
+            Q(owner=user) | Q(subscription__user=user)
+        ).distinct()
 
     def perform_create(self, serializer):
         course = serializer.save()
         course.owner = self.request.user
         course.save()
 
+    def perform_update(self, serializer):
+        course = serializer.save()
+        send_course_update.delay(course.pk)
+
     def get_permissions(self):
         if self.action == 'create':
             self.permission_classes = (IsAuthenticated, ~UserIsModerator)
-        elif self.action in ['update', 'partial_update', 'retrieve']:
+        elif self.action == "retrieve":
+            self.permission_classes = (IsAuthenticated,)
+        elif self.action in ["update", "partial_update"]:
             self.permission_classes = (IsAuthenticated, UserIsModerator | UserIsOwner)
         elif self.action == 'destroy':
             self.permission_classes = (IsAuthenticated, ~UserIsModerator, UserIsOwner)
