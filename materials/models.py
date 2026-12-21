@@ -82,9 +82,9 @@ class Lesson(models.Model):
         verbose_name = 'Урок'
         verbose_name_plural = 'Уроки'
 
-
     def __str__(self):
         return self.title
+
 
 class Subscription(models.Model):
     user = models.ForeignKey(
