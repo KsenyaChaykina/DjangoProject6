@@ -1,5 +1,6 @@
 from rest_framework import permissions
 
+
 class UserIsModerator(permissions.BasePermission):
     """ Проверяет, является ли пользователь модератором. """
 
@@ -9,6 +10,7 @@ class UserIsModerator(permissions.BasePermission):
     def has_permission(self, request, view):
         return request.user.groups.filter(name='Модераторы').exists()
 
+
 class UserIsOwner(permissions.BasePermission):
     """ Проверяет, является ли пользователь владельцем уроки или курса. """
 
@@ -16,6 +18,7 @@ class UserIsOwner(permissions.BasePermission):
         if obj.owner == request.user:
             return True
         return False
+
 
 class UserIsCurrent(permissions.BasePermission):
     """ Проверяет, обращается ли пользователь к своему профилю. """

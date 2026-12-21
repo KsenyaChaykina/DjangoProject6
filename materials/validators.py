@@ -2,6 +2,7 @@ from rest_framework.serializers import ValidationError
 import re
 from urllib.parse import urlparse
 
+
 def validate_only_youtube_links(value):
     if not value:
         return
